@@ -31,15 +31,20 @@ def shift(status, line, shift):
             cipher.append(char)
     return cipher
 
-def mapping(line, map):
+def mapping(status, line, map):
     alphabet = string.ascii_lowercase
     cipher = []
     dict1 = {}
 
-    for idx in range(26):
-        dict1[alphabet[idx]] = map[idx]
-        dict1[alphabet[idx].upper()] = map[idx].upper()
-    
+    if status == "encrypt":
+        for idx in range(26):
+            dict1[alphabet[idx]] = map[idx]
+            dict1[alphabet[idx].upper()] = map[idx].upper()
+    else:
+        for idx in range(26):
+            dict1[map[idx]] = map[alphabet[idx]]
+            dict1[map[idx].upper()] = alphabet[idx].upper()
+
     for char in line:
         if char in dict1:
             cipher.append(dict1[char])
@@ -49,17 +54,17 @@ def mapping(line, map):
 
 def encrypt(line, action):
     if len(action) == 26:
-        cipher = mapping(line, action)
+        cipher = mapping("encrypt", line, action)
     else:
         cipher = shift("encrypt", line, int(action))
-    return cipher
+    return "".join(cipher)
 
 def decrypt(line, action):
     if len(action) == 26:
-        plain = mapping(line, action)
+        plain = mapping("decrypt", line, action)
     else:
         plain = shift("decrypt", line, int(action))
-    return plain
+    return "".join(plain)
 
 def main():
     requests = input().split(" ")
