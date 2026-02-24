@@ -1,4 +1,10 @@
+"""
+Marcus Persson, S5343798
+Kim Wattez, S5499283
+"""
+
 import math
+
 
 def calculate_std(letter_freq: list) -> float:
     """
@@ -37,25 +43,25 @@ def get_keylength(letters: list, lower_bound: int, upper_bound: int) -> int:
     for k_length in range(lower_bound, upper_bound + 1):
         std = 0
         for i in range(k_length):
-            #Compute the k amount of vectors and calculate the std with them.
+            # Compute the k amount of vectors and calculate the std with them.
             vector = [0] * 26
             for freq in range(i, len(letters), k_length):
-                #Build the vectors using the letters in the text
+                # Build the vectors using the letters in the text
                 vector[ord(letters[freq]) - ord("a")] += 1
             std += calculate_std(vector)
-        
+
         results.append((k_length, std))
 
         if std > highest_std:
-            #check if new std is higher than the existing highest std and
-            #replace if that is the case.
+            # check if new std is higher than the existing highest std and
+            # replace if that is the case.
             best_k = k_length
             highest_std = std
-    
+
     for k, value in results:
-        #Print potential key sizes and their std.
+        # Print potential key sizes and their std.
         print(f"The sum of {k} std. devs: {value:.2f}")
-    
+
     return best_k
 
 
@@ -77,27 +83,28 @@ def break_vigenere(letters: list, lower_bound: int, upper_bound: int) -> str:
     key_guess = ""
 
     for idx in range(len_key):
-        #compute the freq vector for each idx
+        # compute the freq vector for each idx
         freq = [0] * 26
         for j in range(idx, len(letters), len_key):
-            #Go throught the code like C1,C1+k,C1+2k
+            # Go throught the code like C1,C1+k,C1+2k
             freq[ord(letters[j]) - ord("a")] += 1
-    
-        #find letter with highest freq, in our case 'e'
+
+        # find letter with highest freq, in our case 'e'
         max_freq = freq.index(max(freq))
 
-        #shift character
-        shift = (max_freq - (ord('e') - ord('a'))) % 26
-        char = chr(ord('a') + shift)
+        # shift character
+        shift = (max_freq - (ord("e") - ord("a"))) % 26
+        char = chr(ord("a") + shift)
 
         key_guess += char
     return key_guess
+
 
 def main() -> None:
     """Run the main program."""
     lower_bound = int(input())
     upper_bound = int(input())
-    
+
     lines = []
 
     while True:
