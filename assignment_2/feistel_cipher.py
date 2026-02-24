@@ -18,7 +18,7 @@ def feistel(key: bytes, data: bytes, encrypt: bool) -> bytes:
         bytes: The encrypted/decrypted data.
     """
     # As the key size is a multiple of 4, each 4-byte chunk is one key.
-    keys = [key[i:i + 4] for i in range(0, len(key), 4)]
+    keys = [key[i : i + 4] for i in range(0, len(key), 4)]
 
     if not encrypt:
         # If we are decrypting, we reverse the keys.
@@ -29,7 +29,7 @@ def feistel(key: bytes, data: bytes, encrypt: bool) -> bytes:
     result = bytearray()
 
     for i in range(0, len(data), 8):
-        block = data[i:i + 8]
+        block = data[i : i + 8]
         lh = block[:4]
         rh = block[4:]
 
@@ -54,8 +54,8 @@ def main() -> None:
     idx_1 = raw_input.index(0xFF)
     idx_2 = raw_input.index(0xFF, idx_1 + 1)
     operation = raw_input[:idx_1]
-    key = raw_input[idx_1 + 1:idx_2]
-    data = raw_input[idx_2 + 1:]
+    key = raw_input[idx_1 + 1 : idx_2]
+    data = raw_input[idx_2 + 1 :]
 
     if operation == b"\x65":
         encrypt = True
