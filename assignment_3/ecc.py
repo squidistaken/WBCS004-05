@@ -3,6 +3,9 @@ Marcus Persson, S5343798
 Kim Wattez, S5499283
 """
 
+# The "point at infinity"
+INF = (-1, -1)
+
 
 def add_point(
     p_1: tuple[int, int], p_2: tuple[int, int], a: int, p: int
@@ -16,22 +19,28 @@ def add_point(
         p (int): The prime modulus.
 
     Returns:
-        tuple[int, int]: A point on the curve.
+        tuple[int, int]: A point on the curve, or INF if at infinity.
     """
     # Case: Adding the point at infinity.
-    if p_1 is None:
+    if p_1 == INF:
         return p_2
-    if p_2 is None:
+
+    if p_2 == INF:
         return p_1
 
+    if p_1[0] == p_2[0] and (p_1[1] != p_2[1] or p_1[1] == 0):
+        # Case: Vertical line or vertical tangent (y = 0) resulting in
+        #       infinity.
+        return INF
+
     if p_1 == p_2:
-        # Case: Vertical tangent y = 0.
-        num = 3 * p_1[0] ** 2 + a
-        den = 2 * p_1[1]
+        # Case: Point doubling.
+        num = (3 * p_1[0] ** 2 + a) % p
+        den = (2 * p_1[1]) % p
     else:
-        # Case: Vertical line x1 == x2 and y1 != y2
-        num = p_2[1] - p_1[1]
-        den = p_2[0] - p_1[0]
+        # Case: Standard point addition.
+        num = (p_2[1] - p_1[1]) % p
+        den = (p_2[0] - p_1[0]) % p
 
     # Modular inverse.
     inv = pow(den, -1, p)
@@ -55,16 +64,12 @@ def ecc(key: int, point: tuple, a: int, p: int) -> tuple[int, int]:
     Returns:
         tuple[int, int]: A point on the curve.
     """
-    result = None
+    result = INF
     addend = point
 
     while key > 0:
         if key % 2 == 1:
-            if result is None:
-                result = addend
-
-            else:
-                result = add_point(result, addend, a, p)
+            result = add_point(result, addend, a, p)
 
         addend = add_point(addend, addend, a, p)
         key //= 2
@@ -73,6 +78,7 @@ def ecc(key: int, point: tuple, a: int, p: int) -> tuple[int, int]:
 
 
 def main():
+    """Run the main program."""
     base_point = eval(input())
     a, b, modulo = map(int, input().split())
     m_private, n_private = map(int, input().split())
