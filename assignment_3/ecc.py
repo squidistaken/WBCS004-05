@@ -3,67 +3,81 @@ Marcus Persson, S5343798
 Kim Wattez, S5499283
 """
 
-"""
-Some links i used:
-https://cryptodecoded.net/understanding-ecc-math/
-https://fiveable.me/elliptic-curves/unit-1/elliptic-curve-point-doubling/study-guide/wuyyJfJTvdB2O7dO
-https://github.com/PAARTHARNAZ/ecc-python/blob/main/ECC.py
 
-I think im almost there, but there is some things in the math that
-are not quite right.
+def add_point(
+    p_1: tuple[int, int], p_2: tuple[int, int], a: int, p: int
+) -> tuple[int, int]:
+    """Perform point addition or point doubling on an elliptic curve.
 
-If you wonder why im doing the %mod at the end of everything,
-The numbers got so bit it wasnt funny, so i figured I havent
-used mod too much yet, Ill just do that. problem might be in
-that :)
+    Args:
+        p_1 (tuple[int, int]): The first point x1, y1.
+        p_2 (tuple[int, int]): The second point x2, y2.
+        a (int): The coefficient from the curve equation y^2 = x^3 + ax + b.
+        p (int): The prime modulus.
 
-
-"""
-
-def point_add(key: tuple, point: tuple, a: int, mod: int) -> tuple:
+    Returns:
+        tuple[int, int]: A point on the curve.
     """
-    Performs the point doubling of the multiplication.
-    something in the math is not workinggggg
-    """
-    x1, y1 = key
-    x2, y2 = point
+    # Case: Adding the point at infinity.
+    if p_1 is None:
+        return p_2
+    if p_2 is None:
+        return p_1
 
-    if key == point:
-        #point doubling
-        lam = ((3 * (x1 ** 2) + a) * pow(2 * y1, -1, mod)) % mod
+    if p_1 == p_2:
+        # Case: Vertical tangent y = 0.
+        num = 3 * p_1[0] ** 2 + a
+        den = 2 * p_1[1]
     else:
-        #point adding
-        lam = ((y2 - y1) * pow(x2 - x1, -1, mod)) % mod
+        # Case: Vertical line x1 == x2 and y1 != y2
+        num = p_2[1] - p_1[1]
+        den = p_2[0] - p_1[0]
 
-    #get new points
-    new_x = ((lam ** 2) - (2 * x1)) % mod
-    new_y = ((lam * (x1 - new_x)) - y1) % mod
-    return (new_x, new_y)
+    # Modular inverse.
+    inv = pow(den, -1, p)
+    lam = (num * inv) % p
+    res_x = (lam**2 - p_1[0] - p_2[0]) % p
+    res_y = (lam * (p_1[0] - res_x) - p_1[1]) % p
+
+    return (res_x, res_y)
 
 
-def multiplier(key: int, point: tuple, a: int, modulo: int) -> tuple:
+def ecc(key: int, point: tuple, a: int, p: int) -> tuple[int, int]:
+    """Perform Diffie-Hellman key exchange algorithm featuring Elliptical Curve
+    Cryptography.
+
+    Args:
+        key (int): The private key.
+        point (tuple): The base point.
+        a (int): The elliptic curve parameter.
+        p (int): The prime modulus.
+
+    Returns:
+        tuple[int, int]: A point on the curve.
     """
-    Multiplies the key with the point.
-    """
-    result = point
-    #loop through the key and for every step do the point adding
-    for _ in range(key):
-        result = point_add(result, point, a, modulo)
-        print(result)
+    result = None
+    addend = point
+
+    while key > 0:
+        if key % 2 == 1:
+            if result is None:
+                result = addend
+
+            else:
+                result = add_point(result, addend, a, p)
+
+        addend = add_point(addend, addend, a, p)
+        key //= 2
+
     return result
 
 
 def main():
-    #get input
     base_point = eval(input())
     a, b, modulo = map(int, input().split())
     m_private, n_private = map(int, input().split())
-
-    #get a public key
-    m_public = multiplier(m_private, base_point, a, modulo)
-
-    #get shared key
-    key_shared = multiplier(n_private, m_public, a, modulo)
+    m_public = ecc(m_private, base_point, a, modulo)
+    key_shared = ecc(n_private, m_public, a, modulo)
 
     print(f"({key_shared[0]}, {key_shared[1]})")
 
