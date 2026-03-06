@@ -69,6 +69,8 @@ def ecc(key: int, point: tuple, a: int, p: int) -> tuple[int, int]:
 
     while key > 0:
         if key % 2 == 1:
+            # If the current bit of the key is 1, we add the current addend to
+            # the final result.
             result = add_point(result, addend, a, p)
 
         addend = add_point(addend, addend, a, p)
