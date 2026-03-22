@@ -55,8 +55,10 @@ class TigerHash:
         Returns:
             Tuple[int, int, int]: The updated state registers.
         """
+        # XOR word into c.
         c = (c ^ x) & self.mask64
 
+        # Subtract S-box lookup.
         a = (
             a
             - (
@@ -67,6 +69,7 @@ class TigerHash:
             )
         ) & self.mask64
 
+        # Add S-box lookup.
         b = (
             b
             + (
@@ -117,6 +120,7 @@ class TigerHash:
             List[int]: A new 8-word key schedule block.
         """
         # First half.
+        # Constant 1.
         w[0] = (w[0] - (w[7] ^ 0xA5A5A5A5A5A5A5A5)) & self.mask64
         w[1] ^= w[0]
         w[1] &= self.mask64
@@ -139,6 +143,8 @@ class TigerHash:
         w[5] ^= w[4]
         w[5] &= self.mask64
         w[6] = (w[6] + w[5]) & self.mask64
+
+        # Constant 2.
         w[7] = (w[7] - (w[6] ^ 0x0123456789ABCDEF)) & self.mask64
 
         return w
@@ -158,19 +164,24 @@ class TigerHash:
             w = list(struct.unpack("<8Q", padded_msg[i : i + 64]))
             a, b, c = self.h
 
-            # Standard order
+            # Standard order.
             a, b, c = self._pass_block(a, b, c, w, 5)
             w = self._key_schedule(w)
 
-            # Rotate right
+            # Rotate right.
             c, a, b = self._pass_block(c, a, b, w, 7)
             w = self._key_schedule(w)
 
-            # Rotate right again
+            # Rotate right again.
             b, c, a = self._pass_block(b, c, a, w, 9)
 
+            # XOR with the saved a.
             self.h[0] = (self.h[0] ^ a) & self.mask64
+
+            # Subtract with the saved b.
             self.h[1] = (b - self.h[1]) & self.mask64
+
+            # Added with the saved c.
             self.h[2] = (self.h[2] + c) & self.mask64
 
         return struct.pack("<3Q", *self.h)
