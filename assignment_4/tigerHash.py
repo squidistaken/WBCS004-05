@@ -125,21 +125,29 @@ class TigerHash:
         w[1] ^= w[0]
         w[1] &= self.mask64
         w[2] = (w[2] + w[1]) & self.mask64
-        w[3] = (w[3] - (w[2] ^ ((~w[1] & self.mask64) << 19))) & self.mask64
+        w[3] = (
+            w[3] - (w[2] ^ ((~w[1] & self.mask64) << 19) & self.mask64)
+        ) & self.mask64
         w[4] ^= w[3]
         w[4] &= self.mask64
         w[5] = (w[5] + w[4]) & self.mask64
-        w[6] = (w[6] - (w[5] ^ ((~w[4] & self.mask64) >> 23))) & self.mask64
+        w[6] = (
+            w[6] - (w[5] ^ ((~w[4] & self.mask64) >> 23) & self.mask64)
+        ) & self.mask64
         w[7] ^= w[6]
         w[7] &= self.mask64
 
         # Second half.
         w[0] = (w[0] + w[7]) & self.mask64
-        w[1] = (w[1] - (w[0] ^ ((~w[7] & self.mask64) << 19))) & self.mask64
+        w[1] = (
+            w[1] - (w[0] ^ ((~w[7] & self.mask64) << 19) & self.mask64)
+        ) & self.mask64
         w[2] ^= w[1]
         w[2] &= self.mask64
         w[3] = (w[3] + w[2]) & self.mask64
-        w[4] = (w[4] - (w[3] ^ ((~w[2] & self.mask64) >> 23))) & self.mask64
+        w[4] = (
+            w[4] - (w[3] ^ ((~w[2] & self.mask64) >> 23) & self.mask64)
+        ) & self.mask64
         w[5] ^= w[4]
         w[5] &= self.mask64
         w[6] = (w[6] + w[5]) & self.mask64
@@ -163,6 +171,7 @@ class TigerHash:
         for i in range(0, len(padded_msg), 64):
             w = list(struct.unpack("<8Q", padded_msg[i : i + 64]))
             a, b, c = self.h
+            aa, bb, cc = a, b, c
 
             # Standard order.
             a, b, c = self._pass_block(a, b, c, w, 5)
@@ -176,13 +185,13 @@ class TigerHash:
             b, c, a = self._pass_block(b, c, a, w, 9)
 
             # XOR with the saved a.
-            self.h[0] = (self.h[0] ^ a) & self.mask64
+            self.h[0] = (aa ^ a) & self.mask64
 
             # Subtract with the saved b.
-            self.h[1] = (b - self.h[1]) & self.mask64
+            self.h[1] = (b - bb) & self.mask64
 
             # Added with the saved c.
-            self.h[2] = (self.h[2] + c) & self.mask64
+            self.h[2] = (cc + c) & self.mask64
 
         return struct.pack("<3Q", *self.h)
 
@@ -193,6 +202,9 @@ def main():
     result = TigerHash()(message)
 
     sys.stdout.buffer.write(result)
+
+    # For verification.
+    # print("\n" + result.hex())
 
 
 if __name__ == "__main__":
